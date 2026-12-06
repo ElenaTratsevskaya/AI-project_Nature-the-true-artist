@@ -10,7 +10,7 @@ Photo palettes from the Nature Photo Camp in the Kurgan Region (Russia)
 
 Лист 1920×1080 с палитрами фотосюжетов фотокэмпа Nature Photo Camp. Место проведения — Курганская область, октябрь 2024.
 
-Откройте `index.html` в браузере. Лист сам подстраивается под размер окна.
+--> [Интерактив](https://elenatratsevskaya.github.io/AI-project_Nature-the-true-artist/) <br><br>
 
 ## Что на листе
 
