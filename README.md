@@ -32,7 +32,16 @@ Photo palettes from the Nature Photo Camp in the Kurgan Region (Russia)
 
 ## Инструменты, стек
 
-Проект выполнен на html с Cursor
+Проект выполнен на html с Cursor<br><br>
+<img width="1617" height="912" alt="600" src="https://github.com/user-attachments/assets/e2b1973d-b7c3-4fdd-9b8d-93ae9e49e6e9" />
+<br><br>
+<img width="1620" height="901" alt="601" src="https://github.com/user-attachments/assets/8c342a0f-0e5a-4681-aa85-06e868ebe5ed" />
+<br><br>
+<img width="1619" height="904" alt="602" src="https://github.com/user-attachments/assets/cce9b640-f691-4679-b0ca-86bfc3c695d5" />
+<br><br>
+<img width="1620" height="904" alt="603" src="https://github.com/user-attachments/assets/611b0cf9-9720-420d-8b48-9922805fb5e4" />
+<img width="1617" height="910" alt="604" src="https://github.com/user-attachments/assets/dcb2f1bf-209e-40d1-b89d-c212cee6166a" />
+<br><br>
 
 ## Источники
 Все фото в проекте выполнены Трацевской Е. на фотокэмпе<br>
