@@ -39,3 +39,5 @@ Photo palettes from the Nature Photo Camp in the Kurgan Region (Russia)
 svg файлы для кленовых листьев слева и дерева справа взяты из открытого доступа
 [ссылка](https://svgsilh.com/ru/f44336/image/1634105.html) <br><br>
 
+Этот проект возник в продолжение публикаций Liza Goryaynova в [Tableau](https://public.tableau.com/app/profile/elizaveta3962/vizzes)
+
