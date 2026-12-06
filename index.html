@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Природа — истинный художник</title>
+<style>
+  @font-face {
+    font-family: "Caveat";
+    src: url("fonts/Caveat.ttf") format("truetype");
+    font-weight: 400 700;
+    font-display: swap;
+  }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #2C2824;
+    overflow: hidden;
+  }
+
+  .stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1920px;
+    height: 1080px;
+    background: #F4ECE0;
+    transform-origin: center center;
+    overflow: hidden;
+    box-shadow: 0 0 0 2px #1A1714;
+  }
+
+  .head {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 56px;
+    margin: 0;
+    text-align: center;
+    color: #3C3C3C;
+    pointer-events: none;
+  }
+
+  .head h1 {
+    margin: 0;
+    font-family: "Caveat", cursive;
+    font-weight: 400;
+    font-size: 76px;
+    line-height: 1;
+  }
+
+  .head p {
+    margin: 10px 0 0;
+    font-family: "Caveat", cursive;
+    font-weight: 400;
+    font-size: 32px;
+    line-height: 1;
+  }
+
+  .ornament {
+    position: absolute;
+    top: 28px;
+    right: 0;
+    width: 275px;
+    height: 306px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .ornament img {
+    display: block;
+    width: 367px;
+    height: 306px;
+    max-width: none;
+  }
+
+  .ornament-left {
+    position: absolute;
+    top: 5px;
+    left: 16px;
+    width: 153px;
+    height: 306px;
+    pointer-events: none;
+    z-index: 1;
+    transform: rotate(-51deg);
+    transform-origin: center center;
+  }
+
+  .ornament-left img {
+    display: block;
+    width: 306px;
+    height: 153px;
+    max-width: none;
+    transform-origin: top left;
+    transform: translateX(153px) rotate(90deg);
+  }
+
+  .lang-btn {
+    position: absolute;
+    width: 44px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #D5E9F9;
+    color: #2B2B2B;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+    cursor: pointer;
+    z-index: 3;
+    transform: translate(-50%, -50%);
+  }
+
+  .lang-btn.is-on {
+    background: #7996C1;
+  }
+
+  .blurb {
+    position: absolute;
+    left: 300px;
+    right: 300px;
+    top: 188px;
+    display: flex;
+    gap: 40px;
+    margin: 0;
+    color: #3C3C3C;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.35;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .blurb p {
+    flex: 1;
+    margin: 0;
+  }
+
+  .mapbg {
+    position: absolute;
+    left: 0;
+    bottom: -89px;
+    width: 2208px;
+    height: 577.3px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .mapbg img,
+  .mapbg svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .board {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 313px;
+    z-index: 1;
+  }
+
+  .marks {
+    display: block;
+    width: 1920px;
+    height: 136px;
+    margin-top: -24px;
+  }
+
+  .row {
+    position: relative;
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 0;
+    padding: 0 3px;
+  }
+
+  .cell {
+    width: 174px;
+    flex: none;
+  }
+
+  .shot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 174px;
+    height: 116px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .shot.is-portrait img {
+    width: auto;
+    height: 100%;
+  }
+
+  .shot:focus-visible {
+    outline: 2px solid #5A8BB5;
+    outline-offset: 4px;
+  }
+
+  .swatches {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: calc(157px * 0.9);
+    margin: 8px auto 0;
+  }
+
+  .swatches span {
+    display: block;
+    height: 20px;
+  }
+
+  .zoom {
+    position: absolute;
+    z-index: 2;
+    object-fit: cover;
+    visibility: hidden;
+    pointer-events: none;
+    box-shadow: 0 22px 60px rgba(48, 32, 16, 0.32);
+  }
+
+  .zoom.is-on {
+    visibility: visible;
+  }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="mapbg" aria-hidden="true">
+      <img src="map_sheet.png" alt="">
+      <svg viewBox="0 0 1920 502">
+        <defs>
+          <marker id="flight" markerWidth="8" markerHeight="8" refX="7.2" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+            <path d="M0 0.6 L8 4 L0 7.4 Z" fill="#CC0000"/>
+          </marker>
+        </defs>
+        <g fill="#F4BE9C">
+          <rect x="207" y="173.5" width="141" height="20"/>
+          <rect x="715" y="250.6" width="141" height="20"/>
+          <rect x="712.3" y="315.1" width="141" height="20"/>
+        </g>
+        <g fill="none" stroke="#CC0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke">
+          <line id="flight-tyumen" x1="207" y1="193.5" x2="207" y2="193.5" marker-end="url(#flight)" opacity="0"/>
+          <line id="flight-kurgan" x1="715" y1="270.6" x2="715" y2="270.6" marker-end="url(#flight)" opacity="0"/>
+        </g>
+        <g fill="#CC0000">
+          <circle cx="207" cy="193.5" r="2.5"/>
+          <circle id="dot-tyumen" cx="715" cy="270.6" r="0"/>
+          <circle id="dot-kurgan" cx="712.3" cy="315.1" r="0"/>
+        </g>
+        <g fill="#333333" font-family="Segoe UI, sans-serif" font-size="16" font-weight="400">
+          <text id="city-spb" x="277.5" y="187.5" text-anchor="middle">Санкт-Петербург</text>
+          <text id="city-tmn" x="785.5" y="265.6" text-anchor="middle">Тюмень</text>
+          <text id="city-krg" x="782.8" y="330.1" text-anchor="middle">Курган</text>
+        </g>
+      </svg>
+    </div>
+    <div class="ornament-left" aria-hidden="true">
+      <img src="1634105-e30613.svg" alt="">
+    </div>
+    <button class="lang-btn is-on" id="lang-ru" type="button" style="left:36px;top:113px" aria-pressed="true">RU</button>
+    <button class="lang-btn" id="lang-en" type="button" style="left:155.4px;top:218px" aria-pressed="false">EN</button>
+    <div class="ornament" aria-hidden="true">
+      <img src="2013419-e30613%20(1).svg" alt="">
+    </div>
+    <header class="head">
+      <h1 id="sheet-title">Природа — истинный художник</h1>
+      <p id="sheet-sub">Палитры фотосюжетов с фотокэмпа «Курган, октябрь 2024»</p>
+    </header>
+    <div class="blurb">
+      <p id="blurb-1">Это седьмой и&nbsp;первый в&nbsp;Зауралье фестиваль фотографии Nature Photo Camp. Место проведения Курганская область. На&nbsp;фестиваль приезжают участники со&nbsp;всей страны. Соорганизатором выступало правительство Курганской области, отсюда официальное разрешение на&nbsp;фотосъёмку с&nbsp;дронов на&nbsp;всех локациях для&nbsp;всех участников кэмпа.</p>
+      <p id="blurb-2">Партнёрами фестиваля являлись в&nbsp;том числе продавцы фототехники<br>и&nbsp;сопутствующих товаров. Любой участник мог взять в&nbsp;прокат на&nbsp;выезд камеру, объектив, штатив, светофильтры. Впервые на&nbsp;этом фестивале были организованы выезды на&nbsp;ночную&nbsp;фотосъёмку. Все локация подобраны и&nbsp;опробованы профессиональными фотографами.</p>
+    </div>
+    <div class="board">
+    <svg class="marks" viewBox="0 -24 1920 136" width="1920" height="136" aria-hidden="true">
+      <g fill="none" stroke-width="2" stroke-linecap="round">
+        <path d="M90 30 H1656 M90 30 V104 M264 30 V104 M612 30 V104 M1134 30 V104 M1482 30 V50 M1482 74 V104 M1656 30 V50 M1656 74 V104" stroke="#5A8BB5"/>
+        <path d="M368 76 H508 M438 76 V104" stroke="#AF6A2E"/>
+        <path d="M786 76 H960 M786 76 V104 M960 76 V104" stroke="#D08021"/>
+        <path d="M1308 76 H1830 M1308 76 V104 M1830 76 V104" stroke="#8089AE"/>
+      </g>
+      <g fill="#5A8BB5">
+        <circle cx="90" cy="104" r="3.5"/>
+        <circle cx="264" cy="104" r="3.5"/>
+        <circle cx="612" cy="104" r="3.5"/>
+        <circle cx="1134" cy="104" r="3.5"/>
+        <circle cx="1482" cy="104" r="3.5"/>
+        <circle cx="1656" cy="104" r="3.5"/>
+      </g>
+      <g fill="#AF6A2E"><circle cx="438" cy="104" r="3.5"/></g>
+      <g fill="#D08021">
+        <circle cx="786" cy="104" r="3.5"/>
+        <circle cx="960" cy="104" r="3.5"/>
+      </g>
+      <g fill="#8089AE">
+        <circle cx="1308" cy="104" r="3.5"/>
+        <circle cx="1830" cy="104" r="3.5"/>
+      </g>
+      <g fill="#3C3C3C" font-family="Segoe UI, sans-serif" font-size="16" font-weight="400">
+        <text id="lab-dawn" x="612" y="20" text-anchor="middle">Рассвет на реке Тобол</text>
+        <text id="lab-sunset" x="438" y="64" text-anchor="middle">Закат на реке Тобол</text>
+        <text id="lab-evening" x="873" y="64" text-anchor="middle">Вечер в Берёзовом лесу</text>
+        <text id="lab-morning" x="1569" y="64" text-anchor="middle">Утро у посёлка Осиновка</text>
+      </g>
+      <text id="cap-l1" x="16" y="-4" fill="#506029" font-family="Caveat, cursive" font-size="21" font-weight="400">Увеличение фото</text>
+      <text id="cap-l2" x="16" y="20" fill="#506029" font-family="Caveat, cursive" font-size="21" font-weight="400">на 3 сек. по клику</text>
+    </svg>
+    <div class="row">
+      <div class="cell">
+        <button class="shot" type="button" id="shot" aria-label="Увеличить фото 002">
+          <img src="002.jpeg" alt="Фото 002">
+        </button>
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#5A8BB5"></span>
+          <span style="background:#8EB6D2"></span>
+          <span style="background:#C2873C"></span>
+          <span style="background:#9B7043"></span>
+          <span style="background:#6E4B2B"></span>
+          <span style="background:#AEC4C8"></span>
+          <span style="background:#412C1D"></span>
+          <span style="background:#291C13"></span>
+        </div>
+      </div>
+      <div class="cell">
+        <button class="shot" type="button" aria-label="Увеличить фото 003">
+          <img src="003.jpeg" alt="Фото 003">
+        </button>
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#CACED2"></span>
+          <span style="background:#A5A7A9"></span>
+          <span style="background:#C49B6C"></span>
+          <span style="background:#C08C42"></span>
+          <span style="background:#8F8C84"></span>
+          <span style="background:#647864"></span>
+          <span style="background:#445844"></span>
+          <span style="background:#2E4029"></span>
+        </div>
+      </div>
+      <div class="cell">
+        <button class="shot is-portrait" type="button" aria-label="Увеличить фото 005" style="background:#9FADAF">
+          <img src="005.jpeg" alt="Фото 005">
+        </button>
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#758389"></span>
+          <span style="background:#9FADAF"></span>
+          <span style="background:#FDDAAD"></span>
+          <span style="background:#AF6A2E"></span>
+          <span style="background:#3C3F46"></span>
+          <span style="background:#91501D"></span>
+          <span style="background:#63280A"></span>
+          <span style="background:#341202"></span>
+        </div>
+      </div>
+      <div class="cell">
+        <button class="shot is-portrait" type="button" aria-label="Увеличить фото 006" style="background:#B2C6D8">
+          <img src="006.jpeg" alt="Фото 006">
+        </button>
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#D5E9F9"></span>
+          <span style="background:#B2C6D8"></span>
+          <span style="background:#8797AB"></span>
+          <span style="background:#AE762C"></span>
+          <span style="background:#666C3C"></span>
+          <span style="background:#506029"></span>
+          <span style="background:#8B796D"></span>
+          <span style="background:#554740"></span>
+        </div>
+      </div>
+      <div class="cell">
+        <button class="shot" type="button" aria-label="Увеличить фото 007">
+          <img src="007.jpeg" alt="Фото 007">
+        </button>
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#7CA7C8"></span>
+          <span style="background:#6788A0"></span>
+          <span style="background:#587181"></span>
+          <span style="background:#DB9D4F"></span>
+          <span style="background:#C78D45"></span>
+          <span style="background:#9F6C33"></span>
+          <span style="background:#413B33"></span>
+          <span style="background:#1C1814"></span>
+        </div>
+      </div>
+      <div class="cell">
+        <button class="shot" type="button" aria-label="Увеличить фото 009">
+          <img src="009.jpeg" alt="Фото 009">
+        </button>
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#4D4F50"></span>
+          <span style="background:#68696A"></span>
+          <span style="background:#D08021"></span>
+          <span style="background:#C5721A"></span>
+          <span style="background:#B96514"></span>
+          <span style="background:#A85C12"></span>
+          <span style="background:#813F0A"></span>
+          <span style="background:#381C0A"></span>
+        </div>
+      </div>
+      <div class="cell">
+        <button class="shot" type="button" aria-label="Увеличить фото 016">
+          <img src="016.jpeg" alt="Фото 016">
+        </button>
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#C7D8E2"></span>
+          <span style="background:#B3BEC2"></span>
+          <span style="background:#262421"></span>
+          <span style="background:#725E50"></span>
+          <span style="background:#B09B86"></span>
+          <span style="background:#A38C76"></span>
+          <span style="background:#927A65"></span>
+          <span style="background:#836B57"></span>
+        </div>
+      </div>
+      <div class="cell">
+        <button class="shot is-portrait" type="button" aria-label="Увеличить фото 017" style="background:#8089AE">
+          <img src="017.jpeg" alt="Фото 017">
+        </button>
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#7996C1"></span>
+          <span style="background:#8089AE"></span>
+          <span style="background:#F4BE9C"></span>
+          <span style="background:#F99473"></span>
+          <span style="background:#EA9E88"></span>
+          <span style="background:#9E5C48"></span>
+          <span style="background:#363642"></span>
+          <span style="background:#13212C"></span>
+        </div>
+      </div>
+      <div class="cell">
+        <button class="shot" type="button" aria-label="Увеличить фото 021">
+          <img src="021.jpeg" alt="Фото 021">
+        </button>
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#CDCAD3"></span>
+          <span style="background:#C9BEC2"></span>
+          <span style="background:#887A7D"></span>
+          <span style="background:#5F4A38"></span>
+          <span style="background:#55402E"></span>
+          <span style="background:#4C4F56"></span>
+          <span style="background:#3C3F44"></span>
+          <span style="background:#3A2A1E"></span>
+        </div>
+      </div>
+      <div class="cell">
+        <button class="shot" type="button" aria-label="Увеличить фото 022-1">
+          <img src="022-1.jpg" alt="Фото 022-1">
+        </button>
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#83A1BF"></span>
+          <span style="background:#A7B9CC"></span>
+          <span style="background:#D9BC98"></span>
+          <span style="background:#CAA981"></span>
+          <span style="background:#9F784D"></span>
+          <span style="background:#6D5039"></span>
+          <span style="background:#706965"></span>
+          <span style="background:#281A11"></span>
+        </div>
+      </div>
+      <div class="cell">
+        <button class="shot" type="button" aria-label="Увеличить фото 025">
+          <img src="025.jpeg" alt="Фото 025">
+        </button>
+        <div class="swatches" aria-hidden="true">
+          <span style="background:#BFC9D4"></span>
+          <span style="background:#FDE9D1"></span>
+          <span style="background:#EAE0D6"></span>
+          <span style="background:#6C6550"></span>
+          <span style="background:#5A513B"></span>
+          <span style="background:#4A3F32"></span>
+          <span style="background:#4A535C"></span>
+          <span style="background:#3B4047"></span>
+        </div>
+      </div>
+    </div>
+    </div>
+    <img class="zoom" id="zoom" alt="">
+  </div>
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var zoom = document.getElementById('zoom');
+  var MOVE = 480;
+  var HOLD = 3000;
+  var EASE = 'cubic-bezier(.2,.7,.2,1)';
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+  }
+
+  function rel(el) {
+    var st = stage.getBoundingClientRect();
+    var r = el.getBoundingClientRect();
+    var s = st.width / 1920;
+    return {
+      x: (r.left - st.left) / s,
+      y: (r.top - st.top) / s,
+      w: r.width / s,
+      h: r.height / s
+    };
+  }
+
+  function place(r) {
+    zoom.style.left = r.x + 'px';
+    zoom.style.top = r.y + 'px';
+    zoom.style.width = r.w + 'px';
+    zoom.style.height = r.h + 'px';
+  }
+
+  function motion() {
+    return 'left ' + MOVE + 'ms ' + EASE + ', top ' + MOVE + 'ms ' + EASE +
+      ', width ' + MOVE + 'ms ' + EASE + ', height ' + MOVE + 'ms ' + EASE;
+  }
+
+  function targetBox(img) {
+    var aspect = img.naturalWidth / img.naturalHeight;
+    var maxW = 1040;
+    var maxH = 860;
+    var bw = maxW;
+    var bh = bw / aspect;
+    if (bh > maxH) {
+      bh = maxH;
+      bw = bh * aspect;
+    }
+    return { x: (1920 - bw) / 2, y: (1080 - bh) / 2, w: bw, h: bh };
+  }
+
+  document.querySelectorAll('.shot').forEach(function (shot) {
+    shot.addEventListener('click', function () {
+      if (zoom.dataset.busy === '1') return;
+      zoom.dataset.busy = '1';
+      var img = shot.querySelector('img');
+      var from = rel(img);
+      var to = targetBox(img);
+      zoom.src = img.currentSrc || img.src;
+      zoom.style.transition = 'none';
+      place(from);
+      zoom.classList.add('is-on');
+      zoom.getBoundingClientRect();
+      zoom.style.transition = motion();
+      place(to);
+      setTimeout(function () {
+        place(rel(img));
+        setTimeout(function () {
+          zoom.classList.remove('is-on');
+          zoom.style.transition = 'none';
+          zoom.dataset.busy = '0';
+        }, MOVE);
+      }, MOVE + HOLD);
+    });
+  });
+
+  window.addEventListener('resize', fit);
+  fit();
+
+  function wait(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  function drawLeg(line, x2, y2, ms) {
+    return new Promise(function (resolve) {
+      var x1 = parseFloat(line.getAttribute('x1'));
+      var y1 = parseFloat(line.getAttribute('y1'));
+      var t0 = performance.now();
+      line.setAttribute('opacity', '1');
+      function frame(now) {
+        var t = Math.min(1, (now - t0) / ms);
+        var e = t * t * (3 - 2 * t);
+        line.setAttribute('x2', (x1 + (x2 - x1) * e).toFixed(2));
+        line.setAttribute('y2', (y1 + (y2 - y1) * e).toFixed(2));
+        if (t < 1) requestAnimationFrame(frame);
+        else resolve();
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function pulseDot(circle) {
+    return new Promise(function (resolve) {
+      var t0 = performance.now();
+      function frame(now) {
+        var t = Math.min(1, (now - t0) / 1700);
+        var swell = Math.sin(t * Math.PI);
+        circle.setAttribute('r', (2.5 + swell * 5.5).toFixed(2));
+        if (t < 1) requestAnimationFrame(frame);
+        else {
+          circle.setAttribute('r', '2.5');
+          resolve();
+        }
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  wait(600).then(function () {
+    return drawLeg(document.getElementById('flight-tyumen'), 715, 270.6, 4200);
+  }).then(function () {
+    return pulseDot(document.getElementById('dot-tyumen'));
+  }).then(function () {
+    return drawLeg(document.getElementById('flight-kurgan'), 712.3, 315.1, 2400);
+  }).then(function () {
+    return pulseDot(document.getElementById('dot-kurgan'));
+  });
+
+  var copy = {
+    ru: {
+      'sheet-title': 'Природа — истинный художник',
+      'sheet-sub': 'Палитры фотосюжетов с фотокэмпа «Курган, октябрь 2024»',
+      'lab-dawn': 'Рассвет на реке Тобол',
+      'lab-sunset': 'Закат на реке Тобол',
+      'lab-evening': 'Вечер в Берёзовом лесу',
+      'lab-morning': 'Утро у посёлка Осиновка',
+      'cap-l1': 'Увеличение фото',
+      'cap-l2': 'на 3 сек. по клику',
+      'city-spb': 'Санкт-Петербург',
+      'city-tmn': 'Тюмень',
+      'city-krg': 'Курган'
+    },
+    en: {
+      'sheet-title': 'Nature — the true artist',
+      'sheet-sub': 'Palettes of photo stories from the photo camp “Kurgan, October 2024”',
+      'lab-dawn': 'Dawn on the Tobol River',
+      'lab-sunset': 'Sunset on the Tobol River',
+      'lab-evening': 'Evening in the Birch Forest',
+      'lab-morning': 'Morning near Osinovka',
+      'cap-l1': 'Enlarge photo',
+      'cap-l2': 'for 3 sec. on click',
+      'city-spb': 'Saint Petersburg',
+      'city-tmn': 'Tyumen',
+      'city-krg': 'Kurgan'
+    }
+  };
+
+  var blurbs = {
+    ru: {
+      'blurb-1': 'Это седьмой и&nbsp;первый в&nbsp;Зауралье фестиваль фотографии Nature Photo Camp. Место проведения Курганская область. На&nbsp;фестиваль приезжают участники со&nbsp;всей страны. Соорганизатором выступало правительство Курганской области, отсюда официальное разрешение на&nbsp;фотосъёмку с&nbsp;дронов на&nbsp;всех локациях для&nbsp;всех участников кэмпа.',
+      'blurb-2': 'Партнёрами фестиваля являлись в&nbsp;том числе продавцы фототехники<br>и&nbsp;сопутствующих товаров. Любой участник мог взять в&nbsp;прокат на&nbsp;выезд камеру, объектив, штатив, светофильтры. Впервые на&nbsp;этом фестивале были организованы выезды на&nbsp;ночную&nbsp;фотосъёмку. Все локация подобраны и&nbsp;опробованы профессиональными фотографами.'
+    },
+    en: {
+      'blurb-1': 'This is the seventh photography festival Nature Photo Camp, and the first in the Trans-Urals. The venue is the Kurgan Region. Participants come to the festival from all over the country. The government of the Kurgan Region was a co-organizer, which is why drone photography was officially permitted at every location for every camp participant.',
+      'blurb-2': 'Partners of the festival included sellers of photographic equipment<br>and related goods. Any participant could rent a camera, a lens, a tripod and filters for the trip. Night shoots were organized at this festival for the first time. All the locations were chosen and tested by professional photographers.'
+    }
+  };
+
+  function setLang(lang) {
+    var table = copy[lang];
+    Object.keys(table).forEach(function (id) {
+      document.getElementById(id).textContent = table[id];
+    });
+    var blocks = blurbs[lang];
+    Object.keys(blocks).forEach(function (id) {
+      document.getElementById(id).innerHTML = blocks[id];
+    });
+    document.documentElement.lang = lang;
+    document.querySelectorAll('.shot').forEach(function (shot) {
+      var img = shot.querySelector('img');
+      var n = img.getAttribute('src').replace(/\.(jpe?g)$/i, '');
+      if (lang === 'en') {
+        shot.setAttribute('aria-label', 'Enlarge photo ' + n);
+        img.alt = 'Photo ' + n;
+      } else {
+        shot.setAttribute('aria-label', 'Увеличить фото ' + n);
+        img.alt = 'Фото ' + n;
+      }
+    });
+    document.getElementById('lang-ru').classList.toggle('is-on', lang === 'ru');
+    document.getElementById('lang-en').classList.toggle('is-on', lang === 'en');
+    document.getElementById('lang-ru').setAttribute('aria-pressed', lang === 'ru' ? 'true' : 'false');
+    document.getElementById('lang-en').setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
+  }
+
+  document.getElementById('lang-ru').addEventListener('click', function () { setLang('ru'); });
+  document.getElementById('lang-en').addEventListener('click', function () { setLang('en'); });
+})();
+</script>
+</body>
+</html>
