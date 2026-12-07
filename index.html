@@ -22,6 +22,7 @@
     overflow: hidden;
     position: fixed;
     inset: 0;
+    touch-action: none;
   }
 
   .stage {
@@ -34,6 +35,7 @@
     transform-origin: 0 0;
     overflow: hidden;
     box-shadow: 0 0 0 2px #1A1714;
+    touch-action: none;
   }
 
   .head {
@@ -556,15 +558,64 @@
   var MOVE = 480;
   var HOLD = 3000;
   var EASE = 'cubic-bezier(.2,.7,.2,1)';
+  var fitScale = 1;
+  var userScale = 1;
+  var panX = 0;
+  var panY = 0;
+  var gestureMoved = false;
+
+  function viewSize() {
+    var vv = window.visualViewport;
+    return {
+      w: vv ? vv.width : window.innerWidth,
+      h: vv ? vv.height : window.innerHeight
+    };
+  }
+
+  function metrics() {
+    var size = viewSize();
+    var s = fitScale * userScale;
+    return {
+      w: size.w,
+      h: size.h,
+      s: s,
+      originX: (size.w - 1920 * fitScale) / 2,
+      originY: (size.h - 1080 * fitScale) / 2
+    };
+  }
+
+  function apply() {
+    var m = metrics();
+    stage.style.transform = 'translate(' + (m.originX + panX) + 'px,' + (m.originY + panY) + 'px) scale(' + m.s + ')';
+  }
+
+  function clampPan() {
+    var m = metrics();
+    var sheetW = 1920 * m.s;
+    var sheetH = 1080 * m.s;
+    if (sheetW <= m.w + 0.5) {
+      panX = 0;
+    } else {
+      var minX = m.w - sheetW - m.originX;
+      var maxX = -m.originX;
+      if (panX < minX) panX = minX;
+      if (panX > maxX) panX = maxX;
+    }
+    if (sheetH <= m.h + 0.5) {
+      panY = 0;
+    } else {
+      var minY = m.h - sheetH - m.originY;
+      var maxY = -m.originY;
+      if (panY < minY) panY = minY;
+      if (panY > maxY) panY = maxY;
+    }
+  }
 
   function fit() {
-    var vv = window.visualViewport;
-    var w = vv ? vv.width : window.innerWidth;
-    var h = vv ? vv.height : window.innerHeight;
-    var s = Math.min(w / 1920, h / 1080);
-    var x = (w - 1920 * s) / 2;
-    var y = (h - 1080 * s) / 2;
-    stage.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+    var size = viewSize();
+    fitScale = Math.min(size.w / 1920, size.h / 1080);
+    clampPan();
+    apply();
   }
 
   function rel(el) {
@@ -606,7 +657,7 @@
 
   document.querySelectorAll('.shot').forEach(function (shot) {
     shot.addEventListener('click', function () {
-      if (zoom.dataset.busy === '1') return;
+      if (gestureMoved || zoom.dataset.busy === '1') return;
       zoom.dataset.busy = '1';
       var img = shot.querySelector('img');
       var from = rel(img);
@@ -635,6 +686,113 @@
     window.visualViewport.addEventListener('resize', fit);
   }
   fit();
+
+  var drag = null;
+  var pinch = null;
+
+  function fingerDist(a, b) {
+    var dx = a.clientX - b.clientX;
+    var dy = a.clientY - b.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  document.addEventListener('touchstart', function (e) {
+    if (e.touches.length === 1) {
+      gestureMoved = false;
+      drag = {
+        x: e.touches[0].clientX,
+        y: e.touches[0].clientY,
+        panX: panX,
+        panY: panY
+      };
+      pinch = null;
+    } else if (e.touches.length >= 2) {
+      gestureMoved = true;
+      var a = e.touches[0];
+      var b = e.touches[1];
+      var midX = (a.clientX + b.clientX) / 2;
+      var midY = (a.clientY + b.clientY) / 2;
+      var m = metrics();
+      var tx = m.originX + panX;
+      var ty = m.originY + panY;
+      pinch = {
+        dist: Math.max(1, fingerDist(a, b)),
+        user: userScale,
+        sx: (midX - tx) / m.s,
+        sy: (midY - ty) / m.s
+      };
+      drag = null;
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchmove', function (e) {
+    if (e.touches.length >= 2 && pinch) {
+      e.preventDefault();
+      var a = e.touches[0];
+      var b = e.touches[1];
+      var next = pinch.user * (fingerDist(a, b) / pinch.dist);
+      if (next < 1) next = 1;
+      if (next > 4) next = 4;
+      userScale = next;
+      if (userScale === 1) {
+        panX = 0;
+        panY = 0;
+      } else {
+        var midX = (a.clientX + b.clientX) / 2;
+        var midY = (a.clientY + b.clientY) / 2;
+        var m = metrics();
+        panX = midX - pinch.sx * m.s - m.originX;
+        panY = midY - pinch.sy * m.s - m.originY;
+        clampPan();
+      }
+      apply();
+    } else if (e.touches.length === 1 && drag && userScale > 1) {
+      var dx = e.touches[0].clientX - drag.x;
+      var dy = e.touches[0].clientY - drag.y;
+      if (dx * dx + dy * dy > 64) gestureMoved = true;
+      if (!gestureMoved) return;
+      e.preventDefault();
+      panX = drag.panX + dx;
+      panY = drag.panY + dy;
+      clampPan();
+      apply();
+    } else if (e.touches.length === 1 && drag) {
+      var mx = e.touches[0].clientX - drag.x;
+      var my = e.touches[0].clientY - drag.y;
+      if (mx * mx + my * my > 64) gestureMoved = true;
+    }
+  }, { passive: false });
+
+  document.addEventListener('touchend', function (e) {
+    if (e.touches.length < 2) pinch = null;
+    if (e.touches.length === 0) drag = null;
+    if (e.touches.length === 1) {
+      drag = {
+        x: e.touches[0].clientX,
+        y: e.touches[0].clientY,
+        panX: panX,
+        panY: panY
+      };
+    }
+    if (userScale <= 1.001) {
+      userScale = 1;
+      panX = 0;
+      panY = 0;
+      apply();
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchcancel', function () {
+    pinch = null;
+    drag = null;
+  }, { passive: true });
+
+  stage.addEventListener('click', function (e) {
+    if (!gestureMoved) return;
+    e.preventDefault();
+    e.stopPropagation();
+    gestureMoved = false;
+  }, true);
 
   function wait(ms) {
     return new Promise(function (resolve) { setTimeout(resolve, ms); });
