@@ -40,6 +40,7 @@ Photo palettes from the Nature Photo Camp in the Kurgan Region (Russia)
 <img width="1619" height="904" alt="602" src="https://github.com/user-attachments/assets/cce9b640-f691-4679-b0ca-86bfc3c695d5" />
 <br><br>
 <img width="1620" height="904" alt="603" src="https://github.com/user-attachments/assets/611b0cf9-9720-420d-8b48-9922805fb5e4" />
+<br><br>
 <img width="1617" height="910" alt="604" src="https://github.com/user-attachments/assets/dcb2f1bf-209e-40d1-b89d-c212cee6166a" />
 <br><br>
 
